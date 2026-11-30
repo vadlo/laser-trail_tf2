@@ -2,36 +2,95 @@
 
 TF2 particle mod: rocket (and related) trails rendered as **continuous purple laser beams** — a bright solid line surrounded by a soft glow.
 
-- Version: **1.0.8**
+- Latest version: **1.0.8**
 - Replaces: `particles/rockettrail.pcf`, `particles/rockettrail_dx80.pcf`
 - Adds: `materials/effects/trails_laser_core.vmt/.vtf`, `materials/effects/trails_laser_halo.vmt`
 
-## How the beam is built
+## Текущий вид (v1.0.8)
 
-Five rope layers (`render_rope`), drawn back to front:
+<img src="docs/screenshots/v1.0.8-glow-beam.png" width="820">
 
-| layer  | radius | colour            | alpha | blend    |
-|--------|--------|-------------------|-------|----------|
-| halo4  | 4.8    | 150, 60, 255      | 0.09  | additive |
-| halo3  | 3.4    | 175, 85, 255      | 0.18  | additive |
-| halo2  | 2.4    | 200, 115, 255     | 0.35  | additive |
-| halo1  | 1.6    | 225, 150, 255     | 0.55  | additive |
-| core   | 0.9    | 255, 205, 255     | 1.00  | blended  |
+Сплошная светлая жила в центре + многослойное фиолетовое свечение вокруг.
+Луч рисуется рендерером `render_rope` (одна непрерывная лента через частицы
+трейла), поэтому отдельных частиц не видно ни вблизи, ни на дистанции.
 
-The rope renderer draws one continuous strip through the trail particles, so
-there are no visible individual particles at any distance or rocket speed.
+## Как устроен луч
 
-Emission is sparse (32 particles/s), so each strip segment spans ~35 units and
-the fine per-tick jitter of the rocket is averaged out instead of being
-reproduced as a wobbling line.
+Пять rope-слоёв, от дальнего к ближнему:
 
-Tail length: 2.0-2.4 s of flight.
+| слой   | радиус | цвет            | альфа | блендинг |
+|--------|--------|-----------------|-------|----------|
+| halo4  | 4.8    | 150, 60, 255    | 0.09  | аддитив  |
+| halo3  | 3.4    | 175, 85, 255    | 0.18  | аддитив  |
+| halo2  | 2.4    | 200, 115, 255   | 0.35  | аддитив  |
+| halo1  | 1.6    | 225, 150, 255   | 0.55  | аддитив  |
+| core   | 0.9    | 255, 205, 255   | 1.00  | обычный  |
 
-## Installation
+- Эмиссия намеренно редкая (32 частицы/с): шаг ленты ~35 юнитов, поэтому
+  мелкое дрожание ракеты усредняется, а не повторяется изгибами линии.
+- `subdivision_count = 12` — лента интерполируется плавно, без изломов.
+- Длина хвоста: 2.0–2.4 с полёта.
+- `max_particles = 200` на слой — при rope-рендере сотни частиц не нужны.
 
-1. Copy the folder contents into your TF2 `tf/custom/<name>/` directory.
-2. Remove/rename any old `toon_rocket_trails.vpk` so it does not override these files.
-3. Launch TF2.
+## История версий в скриншотах
+
+> Версии 1.0.0–1.0.6 определены по внешним признакам (цвет, тип рендерера,
+> толщина, длина хвоста) — по этим снимкам.
+
+### v1.0.8 — текущая
+
+<img src="docs/screenshots/v1.0.8-glow-beam.png" width="760">
+
+- Непрерывная лента (rope) + пять слоёв свечения.
+- Хвост 2.0–2.4 с, фиолетовый.
+- Яркое ядро почти белое, к краям уходит в фиолетовый.
+
+### v1.0.7 — rope-ядро без свечения
+
+<img src="docs/screenshots/v1.0.7-flat-purple-ribbon.png" width="760">
+
+- Ядро уже рисовалось лентой (без «горошин»), но ореол из спрайтов был
+  слишком слабым: получалась **плоская фиолетовая лента** без эффекта свечения.
+- Лента точно повторяла каждый микросдвиг ракеты — линия заметно дрожала.
+
+### v1.0.5 / v1.0.6 — спрайтовый луч с «бусинами»
+
+<img src="docs/screenshots/v1.0.6-purple-beads.png" width="760">
+
+- Тонкий фиолетовый спрайтовый луч с длинным хвостом (2.0–2.4 с).
+- Вблизи хорошо видны отдельные круглые частицы-«бусины» вместо сплошного
+  цилиндра: спрайты не перекрываются при такой толщине.
+
+### v1.0.3 / v1.0.4 — тонкий спрайтовый луч
+
+<img src="docs/screenshots/v1.0.4-purple-sprite-dots.png" width="760">
+
+- Луч тоньше на треть (1.0.3) и ещё на 20 % (1.0.4), цвет — фиолетовый.
+- У ракеты линия ещё слитная, но вдали распадается на отдельные светящиеся точки.
+
+### v1.0.0 / v1.0.1 — первый белый rope-луч
+
+<img src="docs/screenshots/v1.0.0-white-thin-beam.png" width="760">
+
+- v1.0.0: тонкая белая лента, сплошная, но без цвета команды.
+
+<img src="docs/screenshots/v1.0.1-white-overbright.png" width="760">
+
+- v1.0.1: тот же луч, но шире; из-за `$srgbtint "[2 2 2]"` всё выгорало
+  в белое пятно — цвет и форма терялись.
+
+## Установка
+
+1. Скопируйте содержимое папки в `tf/custom/<имя>/`:
+   ```
+   tf/custom/toon_laser_trails/
+     materials/...
+     particles/...
+   ```
+   Либо упакуйте в `.vpk` и положите в `tf/custom/`.
+2. Удалите/переименуйте старый `toon_rocket_trails.vpk`, чтобы он не перекрывал
+   новые файлы.
+3. Запустите TF2.
 
 ## Credits
 
