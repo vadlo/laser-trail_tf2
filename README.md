@@ -2,17 +2,12 @@
 
 TF2 particle mod: rocket (and related) trails rendered as **continuous cylindrical laser beams** in purple.
 
-- Version: **1.0.3**
+- Version: **1.0.4**
 - Replaces: particles/rockettrail.pcf, particles/rockettrail_dx80.pcf
-- Uses: effects/softglow (TF2 built-in round glow) for round cylindrical cross-section.
 
 ## What changed
 
-All trail particle systems in ockettrail.pcf render a dense stream of round glowing sprites that merge into a continuous cylindrical beam:
-
-- **Solid bright core** (radius ~1.47, high alpha) — unbroken line along the whole trail.
-- **Translucent glow** (radius ~3.33, low alpha, additive) — purple halo.
-- 300 sprites/s + overlap -> no visible individual particles; round sprites -> cylindrical cross-section.
+- Thinner beam: core ~1.18, glow ~2.66 (20% thinner than v1.0.3).
 - Purple colour for all trails.
 
 ## Installation
@@ -23,4 +18,4 @@ All trail particle systems in ockettrail.pcf render a dense stream of round glo
 
 ## Credits
 
-Based on the 	oon_rocket_trails mod. Laser trail rework v1.0.3.
+Based on the 	oon_rocket_trails mod. Laser trail rework v1.0.4.
