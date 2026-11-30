@@ -1,17 +1,31 @@
-# toon_rocket_trails — Laser Trail Edition
+# toon_rocket_trails â€” Laser Trail Edition
 
-TF2 particle mod: rocket (and related) trails rendered as **continuous purple laser beams** — a crisp solid line plus a soft translucent halo.
+TF2 particle mod: rocket (and related) trails rendered as **continuous purple laser beams** â€” a bright solid line surrounded by a soft glow.
 
-- Version: **1.0.7**
+- Version: **1.0.8**
 - Replaces: `particles/rockettrail.pcf`, `particles/rockettrail_dx80.pcf`
-- Adds: `materials/effects/trails_laser_core.vmt/.vtf`, `materials/effects/trails_laser_glow.vmt/.vtf`
+- Adds: `materials/effects/trails_laser_core.vmt/.vtf`, `materials/effects/trails_laser_halo.vmt`
 
-## What changed
+## How the beam is built
 
-- **No more visible individual particles.** The solid line is now drawn by the rope renderer (a single strip built through consecutive trail particles), so it is continuous at any distance and any rocket speed.
-- The halo is a soft additive sprite layer with a new radial-gradient texture (flat bright centre, smooth falloff) so overlapping sprites merge into one smooth glow.
-- Tail: 2.0-2.4 s of flight; beam radius ~1.4 (core) and ~3.4 (halo).
-- Purple colour for all trails.
+Five rope layers (`render_rope`), drawn back to front:
+
+| layer  | radius | colour            | alpha | blend    |
+|--------|--------|-------------------|-------|----------|
+| halo4  | 4.8    | 150, 60, 255      | 0.09  | additive |
+| halo3  | 3.4    | 175, 85, 255      | 0.18  | additive |
+| halo2  | 2.4    | 200, 115, 255     | 0.35  | additive |
+| halo1  | 1.6    | 225, 150, 255     | 0.55  | additive |
+| core   | 0.9    | 255, 205, 255     | 1.00  | blended  |
+
+The rope renderer draws one continuous strip through the trail particles, so
+there are no visible individual particles at any distance or rocket speed.
+
+Emission is sparse (32 particles/s), so each strip segment spans ~35 units and
+the fine per-tick jitter of the rocket is averaged out instead of being
+reproduced as a wobbling line.
+
+Tail length: 2.0-2.4 s of flight.
 
 ## Installation
 
@@ -21,4 +35,4 @@ TF2 particle mod: rocket (and related) trails rendered as **continuous purple la
 
 ## Credits
 
-Based on the `toon_rocket_trails` mod. Laser trail rework v1.0.7.
+Based on the `toon_rocket_trails` mod. Laser trail rework v1.0.8.
