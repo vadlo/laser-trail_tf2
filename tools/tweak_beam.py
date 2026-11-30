@@ -202,6 +202,35 @@ def process(path, args):
     print(f"  {path}: {len(systems)} laser systems | {info}")
 
 
+def state(path):
+    """Return the parameters of every laser_* system as plain dicts."""
+    pcf = PCFFile(path).decode()
+    out = {"file": path, "systems": []}
+    for i, n, e in laser_systems(pcf):
+        life = initializer(pcf, e, "Lifetime Random")
+        fade = operator(pcf, e, "Alpha Fade and Decay")
+        em = e.attributes.get(b"emitters", (None, []))[1]
+        rate = 0.0
+        if em:
+            rate = pcf.elements[em[0]].attributes.get(b"emission_rate", (None, 0.0))[1]
+        out["systems"].append({
+            "name": n,
+            "layer": layer_of(n),
+            "radius": round(get_radius(e), 3),
+            "lifetime_min": round(life.attributes[b"lifetime_min"][1], 3) if life else 0.0,
+            "lifetime_max": round(life.attributes[b"lifetime_max"][1], 3) if life else 0.0,
+            "alpha_start": round(fade.attributes[b"start_alpha"][1], 3) if fade else 0.0,
+            "alpha_end": round(fade.attributes[b"end_alpha"][1], 3) if fade else 0.0,
+            "rate": round(rate, 3),
+            "max_particles": e.attributes.get(b"max_particles", (None, 0))[1],
+            "color": list(e.attributes.get(b"color", (None, (0, 0, 0, 0)))[1]),
+        })
+    if out["systems"]:
+        hi = out["systems"][0]["lifetime_max"]
+        out["length_units"] = round(hi * ROCKET_SPEED)
+    return out
+
+
 def show(path):
     pcf = PCFFile(path).decode()
     systems = laser_systems(pcf)
@@ -235,6 +264,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--show", action="store_true", help="print the current parameters and exit")
+    ap.add_argument("--json", action="store_true", help="print the current parameters as JSON and exit")
     ap.add_argument("--scale", type=float, help="multiply every layer radius (0.8 = 20%% thinner)")
     ap.add_argument("--core", type=float, help="set the core radius in units")
     ap.add_argument("--glow", type=float, help="set the widest halo radius in units")
@@ -256,6 +286,11 @@ def main():
     targets = [t for t in targets if os.path.exists(t)]
     if not targets:
         sys.exit(f"no pcf files in {args.dir!r} (run from the mod folder or use --dir)")
+
+    if args.json:
+        import json
+        print(json.dumps([state(t) for t in targets], ensure_ascii=False))
+        return
 
     if args.show:
         for t in targets:
