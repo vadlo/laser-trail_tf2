@@ -202,9 +202,39 @@ def process(path, args):
     print(f"  {path}: {len(systems)} laser systems | {info}")
 
 
+def show(path):
+    pcf = PCFFile(path).decode()
+    systems = laser_systems(pcf)
+    print(f"{path}  ({len(systems)} laser systems)")
+    if not systems:
+        return
+    for i, n, e in systems:
+        rad = get_radius(e)
+        life = initializer(pcf, e, "Lifetime Random")
+        fade = operator(pcf, e, "Alpha Fade and Decay")
+        em = e.attributes.get(b"emitters", (None, []))[1]
+        rate = 0.0
+        if em:
+            rate = pcf.elements[em[0]].attributes.get(b"emission_rate", (None, 0.0))[1]
+        lo = life.attributes[b"lifetime_min"][1] if life is not None else 0.0
+        hi = life.attributes[b"lifetime_max"][1] if life is not None else 0.0
+        a0 = fade.attributes[b"start_alpha"][1] if fade is not None else 0.0
+        a1 = fade.attributes[b"end_alpha"][1] if fade is not None else 0.0
+        col = e.attributes.get(b"color", (None, (0, 0, 0, 0)))[1]
+        print(f"  {n:22s} radius={rad:5.2f}  life={lo:.2f}-{hi:.2f}s  "
+              f"alpha={a0:.2f}->{a1:.2f}  rate={rate:5.1f}  "
+              f"maxp={e.attributes.get(b'max_particles', (None, 0))[1]:4d}  color={col}")
+    life = initializer(pcf, systems[0][2], "Lifetime Random")
+    if life is not None:
+        hi = life.attributes[b"lifetime_max"][1]
+        print(f"  -> trail length ~ {hi * ROCKET_SPEED:.0f} units "
+              f"({hi * ROCKET_SPEED / 39.37:.1f} m)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--show", action="store_true", help="print the current parameters and exit")
     ap.add_argument("--scale", type=float, help="multiply every layer radius (0.8 = 20%% thinner)")
     ap.add_argument("--core", type=float, help="set the core radius in units")
     ap.add_argument("--glow", type=float, help="set the widest halo radius in units")
@@ -226,6 +256,11 @@ def main():
     targets = [t for t in targets if os.path.exists(t)]
     if not targets:
         sys.exit(f"no pcf files in {args.dir!r} (run from the mod folder or use --dir)")
+
+    if args.show:
+        for t in targets:
+            show(t)
+        return
 
     for t in targets:
         if not args.no_backup:
