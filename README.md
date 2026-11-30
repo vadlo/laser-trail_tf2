@@ -2,13 +2,13 @@
 
 TF2 particle mod: rocket (and related) trails rendered as **continuous cylindrical laser beams** in purple.
 
-- Version: **1.0.4**
+- Version: **1.0.5**
 - Replaces: particles/rockettrail.pcf, particles/rockettrail_dx80.pcf
 
 ## What changed
 
-- Thinner beam: core ~1.18, glow ~2.66 (20% thinner than v1.0.3).
-- Purple colour for all trails.
+- Longer trail tail: lifetime 2.0-2.4 s (was 1.0-1.2).
+- Colour: purple. Core ~1.18, glow ~2.66.
 
 ## Installation
 
@@ -18,4 +18,4 @@ TF2 particle mod: rocket (and related) trails rendered as **continuous cylindric
 
 ## Credits
 
-Based on the 	oon_rocket_trails mod. Laser trail rework v1.0.4.
+Based on the 	oon_rocket_trails mod. Laser trail rework v1.0.5.
